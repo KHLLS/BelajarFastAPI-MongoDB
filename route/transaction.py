@@ -1,31 +1,33 @@
 from fastapi import APIRouter, HTTPException, status
-from schemas.transaction import InpuTransaction, Tipe, Method
-from models import transaction as trx
-router = APIRouter(prefix="/transaction", tags=["transaction"])
+from models.model_transaction import InpuTransaction
+from enums.enum import Tipe, Method 
+from repository.repository_transaction import RepositoryTransaction
+repo = RepositoryTransaction()
+
+router = APIRouter(prefix="/api/v1/transaction")
 
 @router.get("/")
 def get_all(tipe:Tipe = None,method:Method = None):
-    return trx.get_filtered(tipe,method)
+    return repo.get_filtered(tipe,method)
 
 @router.get("/{id}")
 def get_by_id(id:str):
-    result = trx.get_by_id(id)
+    result = repo.get_by_id(id)
     if result:
         return result
-    return HTTPException(status_code=status.HTTP_404_NOT_FOUND,detail=f"Transaction id:{id} Not Found")
-
+    raise HTTPException(status_code=status.HTTP_404_NOT_FOUND,detail=f"Transaction id:{id} Not Found")
 
 @router.put("/{id}")
 def update(id:str,input:InpuTransaction):
-    trx.update(id,input.model_dump())
+    repo.update_transaction(id,input.model_dump())
     return {"message":"updated"}
 
 @router.post("/")
 def create(input:InpuTransaction):
-    id = trx.insert(input.model_dump())
+    id = repo.insert_transaction(input.model_dump())
     return {"id":id}
 
 @router.delete("/")
 def delete(id:str):
-    trx.delete(id)
+    repo.delete_transaction(id)
     return {"message":"deleted"}

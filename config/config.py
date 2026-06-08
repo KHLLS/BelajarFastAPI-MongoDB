@@ -6,5 +6,6 @@ load_dotenv()
 
 client = MongoClient(os.getenv("MONGO_URI"))
 db = client.get_database("Belajar-FastAPI")
-
-transaction_collection = db.get_collection("transaction")
+def get_collection():
+    return db
+# transaction_collection = db.get_collection("transaction")
